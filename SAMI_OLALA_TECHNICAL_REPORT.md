@@ -31,10 +31,14 @@ Hybrid State-Space / Attention Mixture-of-Experts (MoE) models offer favorable a
 | **Residual Normalization** | `OlalaGeodesicNorm` (`216` geodesic parameters) | Parallel transport & rotation on hypersphere $\mathbb{S}^{1535}$ |
 | **Vocabulary & Channels** | `151,936` tokens (`38` languages); `analysis`, `final`, `tools` | Native separation of reasoning, response, and tool XML |
 
-Three operational challenges motivate this work:
-1. **Reasoning-Budget Overflows:** On baseline evaluation (`max_new_tokens = 1024`), the unmodified `RL` checkpoint exceeded the generation budget on `10/24` prompts (`795.9` tokens/prompt mean), stalling inside the `analysis` channel without emitting a `final` response.
-2. **Hyperspherical Sensitivity to Weight Perturbations:** Unlike standard RMSNorm/LayerNorm residual streams, `OlalaGeodesicNorm` updates hidden states via geodesic rotation angles $\theta \propto \|g_\perp\|_2 / \|x\|_2$. Uncompensated linear projections alter $\|g_\perp\|_2$ and destabilize multilingual routing.
-3. **Quantization Sensitivity in Hybrid SSM-MoE Topologies:** Standard aggressive 4-bit quantization (`Q4_K_M`) degrades recurrent Mamba-3 projections and MoE routing entropy, motivating a precision-preserving upward asymmetric quantization profile (`UpwardAsymQ`).
+Three operational challenges—explicitly acknowledged in OVHcloud's official model card (`OVHaiLLM/Olala-v1.0-mini-7A1B`) and confirmed by independent community audits (`maurienne-ai/Olala-v1.0-mini-7A1B-Opinel-N4`)—motivate this work:
+
+| Upstream Defect (OVHcloud Official Card & Community Audit) | `SAMI-Olala v2.1` Remediation | Verified Result |
+| :--- | :--- | :--- |
+| **Reasoning Overflows & Mamba-3 Repetition Loops:** `11.8%` (SFT) / `15.0%` (RL) official overflow (`23%–67%` MGSM loops in `maurienne-ai`); `bf16` Mamba state instability | `116/116` Mamba-3 state tensors verified in `float32` + `KL-Guarded DoRA` + `DPO v2.1` (`max_seq_len=1664`) | Overflows **`10/24 → 0/24`** (`-73.1%` mean tokens: `795.9 → 214.3`) |
+| **Quantization `NaN` Instability:** *"Generic quantization recipes produce NaN on realistic inputs"* | Avoided `Q4_K_M`; three-tier **`UpwardAsymQ`** (`207 BF16 + 614 F32 + 96 Q8_0 + 72 Q6_K`, `8.349 BPW`) | **`0` NaN/Inf**, **`0`** tier violations (`989/989` tensors) |
+| **Benign Over-Refusal & Geodesic Sensitivity:** `10.7%` benign refusal reported by OVH (`45.8% EN` / `80.4% OR-Bench-hard` in `maurienne-ai`); naive rank-1 projection causes RO → SK/ES/HU drift under `OlalaGeodesicNorm` | Protected subspace biprojection ($Q_l$) + Frobenius norm restoration + Orthogonal Procrustes | `code_sec` **`2/6 → 6/6`**, **`0`** cross-lingual RO drift |
+| **Weak Math & Non-Major EU Languages:** Official card identifies math as weakest area and non-major EU languages as underperforming | Formula-first `v2.1` SFT + DPO (`pref_acc: 0.65 → 0.75`) with intact `151,936`-token vocabulary | `math` **`2/6 → 5/6`**, `ro` **`3/6 → 5/6`** |
 
 ---
 

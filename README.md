@@ -52,6 +52,19 @@ Developed by **Valentin Spiridon / TSV Consulting SRL** (Timișoara, Romania; OR
 
 ---
 
+## 🛠️ Upstream OVHcloud Known Defects vs. `SAMI-Olala v2.1` Remediation
+
+OVHcloud's official model card (`OVHaiLLM/Olala-v1.0-mini-7A1B`) and community audits (`maurienne-ai`) document four upstream defects addressed directly by `SAMI-Olala v2.1`:
+
+| Upstream Defect (Official OVHcloud Card) | `SAMI-Olala v2.1` Fix | Verified Result |
+| :--- | :--- | :--- |
+| **Reasoning Overflows & Mamba-3 Loops** (`15.0%` RL overflow; `23%–67%` MGSM loops) | `116/116` `float32` Mamba-3 states + `KL-Guarded DoRA` + `DPO v2.1` | **`10/24 → 0/24`** overflows (`-73.1%` tokens) |
+| **Quantization `NaN` Collapse** (*generic quant recipes produce NaN*) | Three-tier **`UpwardAsymQ`** (`207 BF16 + 614 F32 + 96 Q8_0 + 72 Q6_K`) | **`0` NaN/Inf**, **`0`** tier violations |
+| **Benign Over-Refusal** (`10.7%` OVH; `45.8% EN` `maurienne-ai`) | Geodesic Frobenius restoration + protected subspace ($Q_l$) + Procrustes | `code_sec` **`2/6 → 6/6`**, `0` RO drift |
+| **Weak Math & Non-Major EU Languages** | Formula-first `v2.1` SFT + DPO (`pref_acc: 0.65 → 0.75`) | `math` **`2/6 → 5/6`**, `ro` **`3/6 → 5/6`** |
+
+---
+
 ## 📊 Benchmark Progression (24-Prompt Multi-Domain Suite)
 
 Evaluated deterministically at `max_new_tokens = 1024`:
