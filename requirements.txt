@@ -1,0 +1,2 @@
+# Standard library only for client_example.py and benchmark_telemetry.py
+huggingface_hub>=0.26.0
