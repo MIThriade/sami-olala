@@ -78,7 +78,24 @@ Evaluated deterministically at `max_new_tokens = 1024`:
 | **`v2.1` SFT + `UpwardAsymQ`** | `19 / 24` | `5/6` | `3/6` | `6/6` | `3/3` | `2/3` | `0 / 24` | `166.2` |
 | **`v2.1` DPO + `UpwardAsymQ` (Final)** | **`21 / 24`** | `5/6` | **`5/6`** | **`6/6`** | **`3/3`** | `2/3` | **`0 / 24`** | **`214.3`** |
 
-See [SAMI_OLALA_TECHNICAL_REPORT.md](SAMI_OLALA_TECHNICAL_REPORT.md) (Section 4) for full error analysis of the remaining `3/24` failure cases.
+See [SAMI_OLALA_TECHNICAL_REPORT.md](SAMI_OLALA_TECHNICAL_REPORT.md) (Sections 4–5) for full ecosystem positioning and error analysis of the remaining `3/24` failure cases.
+
+---
+
+## 🌐 Ecosystem Positioning: Official vs. Community Builds
+
+| Release | Engine & Hardware | Size | Fixes Loops / Overflows? | Fixes Over-Refusal? | `RO` / `<toolcalls>` / DPO |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **`OVHaiLLM` Official** | vLLM / `llama.cpp` | `6.0 – 13.6 GB` | No (`11.8–15%` overflow) | No (`10.7%` benign) | Upstream base |
+| **`maurienne-ai/Opinel`** (+ `Télégraphe`) | vLLM fork (GPU) | `5.0 – 7.1 GB` | **Yes** (`0%` MGSM, `64K` KV slots) | Partial (`45.8% → 34.8%` EN) | No (EN/FR GPU focus) |
+| **`Solfird AI`** (`NVFP4-experts`) | vLLM (GPU) | `5.77 GB` | No (quantization only) | No (quantization only) | No |
+| **`Myric`** (`APEX-6g`) | `llama.cpp` GGUF | `6.03 GB` | No (quantization `-39%` KLD) | No (quantization only) | No |
+| **`onemunanoyo`** (`Abliterated-GGUF`) | `llama.cpp` GGUF | `5.7 – 13.6 GB` | **Regressed** (`30%–60%` loops) | Yes (rank-1 linear) | No |
+| **`SAMI-Olala v2.1` (This Release)** | **`llama.cpp` GGUF (CPU `0 VRAM`)** | **`6.58 GiB`** | **Yes (`10/24 → 0/24`, `-73.1%` tok)** | **Yes (`6/6` `code_sec`, `0` RO drift)** | **Yes (`Geodesic + DoRA + DPO v2.1`)** |
+
+* **Choose `maurienne-ai/Opinel` / `Solfird NVFP4`** for high-throughput GPU vLLM serving (EN/FR).
+* **Choose `Myric APEX-6g`** for unmodified OVHcloud behavior in a compact `6 GB` GGUF.
+* **Choose `SAMI-Olala v2.1`** for **CPU-only `llama.cpp` (`0 MiB` VRAM)** with zero reasoning overflows, Romanian purity, improved math (`2/6 → 5/6`), and un-truncated `<toolcalls>` alignment.
 
 ---
 

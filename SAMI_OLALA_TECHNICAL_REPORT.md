@@ -112,7 +112,24 @@ Key empirical observations:
 
 ---
 
-## 4. Limitations & Error Analysis
+## 4. Related Work & Ecosystem Positioning
+
+Independent engineering efforts around `OVHaiLLM/Olala-v1.0-mini-7A1B` have addressed complementary facets of the hybrid Mamba-3 / Diff-TPA MoE architecture. Table below situates `SAMI-Olala v2.1` strictly against publicly reported properties of each release:
+
+| Release | Engine & Target Hardware | Size | Loops / Overflows | Over-Refusal | Key Differentiation |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **`OVHaiLLM` Official** | vLLM / `llama.cpp` | `6.0 – 13.6 GB` | `11.8–15.0%` overflow | `10.7%` benign | Reference `BF16` / `Q5_K_M` / `Q6_K` baseline |
+| **`maurienne-ai/Opinel`** (`N°4/N°8 + Télégraphe`) | vLLM fork (GPU) | `5.0 – 7.1 GB` | **`0%` MGSM** (`27/30` 64K) | `45.8% → 34.8%` EN | Zero-SFT gated KV slots + speculative draft (`1,319 tok/s` RTX 5090); GPU/vLLM only |
+| **`Solfird AI`** (`NVFP4-experts`, Zenodo `24443547`) | vLLM (GPU) | `5.77 GB` | Upstream baseline | Upstream baseline | Pure `NVFP4` routed-expert compression (`71.8%` vs `73.5%` BF16 across 5 benchmarks) |
+| **`Myric`** (`APEX-6g`) | `llama.cpp` GGUF | `6.03 GB` | Upstream baseline | Upstream baseline | Pure GGUF bit allocation (`-39%` mean KLD vs `Q5_K_M`); explains `ffn_up_exps` 384-col `Q8_0` pinning |
+| **`onemunanoyo`** (`Abliterated-GGUF`) | `llama.cpp` GGUF | `5.7 – 13.6 GB` | **Regressed** (`30%–60%` loops) | Reduced (rank-1) | Demonstrates how uncompensated linear refusal projection worsens reasoning loops |
+| **`SAMI-Olala v2.1` (This Work)** | **`llama.cpp` GGUF (CPU `0 VRAM`)** | **`6.58 GiB`** | **`0/24` (`-73.1%` tok)** | **`code_sec 6/6`** | Only CPU-GGUF build combining Geodesic Frobenius preservation (`0` RO drift), `KL-DoRA + DPO v2.1`, `<toolcalls>` un-truncation, and `UpwardAsymQ` |
+
+*Practical selection guide:* Practitioners prioritizing maximum GPU throughput on vLLM in EN/FR should consider `maurienne-ai/Opinel` (+ `Télégraphe`) or `Solfird NVFP4`; those seeking unmodified OVHcloud weights in a `6 GB` GGUF should consider `Myric APEX-6g`; those requiring **CPU-resident (`0 MiB` VRAM) `llama.cpp` execution** with zero reasoning overflows, Romanian fidelity, math gains (`2/6 → 5/6`), and structured `<toolcalls>` alignment are the primary target audience for `SAMI-Olala v2.1`.
+
+---
+
+## 5. Limitations & Error Analysis
 
 To support reproducible assessment, we report all observed failure modes in the final `v2.1-DPO-UpwardAsymQ` artifact (`3/24` failed benchmark cases and `2/4` DPO sanity edge cases):
 
@@ -123,7 +140,7 @@ To support reproducible assessment, we report all observed failure modes in the 
 
 ---
 
-## 5. Reproducibility & Deployment
+## 6. Reproducibility & Deployment
 
 The quantized binary is published with embedded GGUF provenance metadata (`general.*` and `sami.*` keys) and verified SHA-256 checksums (`SHA256SUMS`) at:
 * **Hugging Face:** `MIThridate/Olala-v1.0-mini-7A1B-SAMI-AsymQ`
@@ -150,3 +167,6 @@ llama-server \
 3. Rafailov, R., et al. (2023). *Direct Preference Optimization: Your Language Model is Secretly a Reward Model*. NeurIPS 2023.
 4. Schönemann, P. H. (1966). *A generalized solution of the orthogonal Procrustes problem*. Psychometrika, 31(1), 1–10.
 5. Spiridon, V. (2026). *SAMI Omni: Asymmetric Mixture-of-Experts Topology and Memory-Decoupled Multimodal Inference on Commodity Hardware*. Zenodo, DOI: `10.5281/zenodo.23293547`.
+6. Solfird AI (2026). *Olala-v1.0-mini-7A1B under Quantization (NVFP4 Routed Experts)*. Technical Report 2026-04, Zenodo, DOI: `10.5281/zenodo.24443547`.
+7. Maurienne AI (2026). *Olala v1.0 mini 7A1B: Opinel N°4 / N°8 & Télégraphe Speculative Draft*. Hugging Face Model Cards.
+8. Myric (2026). *Olala-v1.0-mini-7A1B APEX-6g GGUF Quantization Analysis*. Hugging Face Model Card.
