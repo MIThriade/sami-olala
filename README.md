@@ -43,8 +43,8 @@ Developed by **Valentin Spiridon / TSV Consulting SRL** (Timișoara, Romania; OR
    Uncompensated rank-1 projections shrink $\|g_\perp\|_2$, causing under-rotation on $\mathbb{S}^{1535}$ and cross-lingual drift. Protected subspace biprojection ($Q_l$, `float64` SVD) paired with Frobenius norm restoration and Orthogonal Procrustes stabilization preserves multilingual identity (`0` NaN/Inf, `0` Mamba-3 loops).
 2. **Entropy-Adaptive Top-$K$ & `float32` Recurrent State:**
    Dynamically scales active MoE routing ($K \in \{6, 8, 10, 12\}$, calibrated `avg_active_k = 7.3519` across `91,523` decisions) with `116/116` Mamba-3 state tensors maintained in `float32`.
-3. **KL-Guarded DoRA + DPO (`v2.1`) with Un-truncated Tool Context:**
-   Resolving a silent `1,184–1,287`-token chat-template truncation issue (`max_seq_len = 1024 → 1664`, `660/660` validated samples) and applying KL-regularized DoRA (`r=16, \alpha=32`, `-57.1%` eval CE) followed by DPO (`pref_acc: 0.65 → 0.75`) eliminates reasoning-budget overflows.
+3. **KL-Guarded DoRA + DPO (`v2.1`) & Control-Plane Orchestration Specialization:**
+   Resolving a silent `1,184–1,287`-token chat-template truncation issue (`max_seq_len = 1024 → 1664`, `660/660` validated samples) and applying KL-regularized DoRA (`r=16, \alpha=32`, `-57.1%` eval CE) followed by DPO (`pref_acc: 0.65 → 0.75`) eliminates reasoning-budget overflows and specializes the model (beyond upstream generic tool use) for **multi-step infrastructure orchestration via `<toolcalls>`** (`160` control-plane trajectories, `120` parallel multi-tool calls, `100` JSON intent-routing/delegation samples, `50` VRAM/container recovery scenarios — emitting structured calls for on-demand specialist LLM lifecycle and isolated `--network none` container execution via an external control-plane daemon).
 4. **Upward Asymmetric Quantization (`UpwardAsymQ`):**
    Three-tier precision allocation (`207 BF16 + 614 F32 + 96 Q8_0 + 72 Q6_K`, `8.349 BPW`, `0` tier violations) avoiding `Q4_K_M` degradation on recurrent SSM and routing layers.
 
